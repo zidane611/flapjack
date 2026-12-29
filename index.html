@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flapjack flip café</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flapjack">
+<meta name="theme-color" content="#16899c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--wall:#16899c;--cream:#fff3dc;--ink:#3a1d12;--red:#d93a50;--gold:#ffc23d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--wall);color:var(--ink);font:600 17px/1.35 Grandstander,"Chalkboard SE","Comic Sans MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;font-weight:800;color:var(--ink);background:var(--cream);border:0;border-radius:16px;min-height:48px;padding:6px 16px;box-shadow:0 4px 0 #0003;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{height:100%;display:flex;flex-direction:column;position:relative}
+#hud{position:absolute;inset:12px 12px auto;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#count{background:var(--ink);color:var(--cream);border-radius:16px;padding:8px 16px;font-weight:800;text-align:center;white-space:nowrap}
+#say{position:absolute;z-index:2;top:72px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--cream);border-radius:16px;padding:8px 16px;text-align:center;pointer-events:none}
+#stage{flex:1;min-height:0;width:100%;display:block;overflow:hidden;touch-action:none;cursor:pointer}
+#stage:focus-visible{outline-offset:-6px}
+#bar{background:var(--red);padding:12px 12px 18px;display:flex;justify-content:center;gap:12px}
+#bar button{flex:1;max-width:180px}
+@media(max-height:480px){#bar{position:absolute;right:0;bottom:0;background:none;flex-direction:column}#count{margin-left:auto;order:3}#hud{justify-content:flex-start}}
+@media(min-aspect-ratio:5/4){#say{left:12px;top:76px;transform:none;max-width:21%;text-align:left}}
+@media(min-width:760px) and (min-height:600px){body{font-size:21px}button{min-height:60px;padding:8px 22px}#hud{inset:18px 18px auto}#say{top:96px}.lv button{font-size:24px}}
+.glow{animation:glow .8s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.25}}
+</style>
+<main id="game">
+  <div id="hud">
+    <button id="menuBtn">Levels</button>
+    <div id="count"><span id="flips">Flips 0</span> · <span id="best">Best 0</span></div>
+    <button id="snd" aria-pressed="true">Sound on</button>
+  </div>
+  <p id="say" aria-live="polite">Tap a pancake to flip it and everything on top.</p>
+  <svg id="stage" viewBox="0 0 400 480" preserveAspectRatio="xMidYMax meet" tabindex="0" role="application" aria-label="Pancake stack. Use up and down arrows to choose a pancake, Enter to flip.">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6e6"/><stop offset="1" stop-color="#ffe2a6"/></linearGradient>
+      <clipPath id="win"><path d="M10 430V-60A190 190 0 0 1 390 -60V430Z"/></clipPath>
+    </defs>
+    <rect x="-3000" y="-3000" width="6400" height="3500" fill="#16899c"/>
+    <rect x="-3000" y="250" width="6400" height="200" fill="#107587"/>
+    <rect x="-3000" y="244" width="6400" height="8" fill="#7fd0da"/>
+    <g id="sides"></g>
+    <path d="M-4 430V-60A204 204 0 0 1 404 -60V430Z" fill="#fff3dc"/>
+    <g clip-path="url(#win)">
+      <rect x="0" y="-260" width="400" height="700" fill="url(#sky)"/>
+      <circle cx="315" cy="-40" r="38" fill="#fff6cf"/>
+      <g fill="#fff" opacity=".85"><path d="M50 -70a22 22 0 0 1 40-12a18 18 0 0 1 32 12zM250 -140a16 16 0 0 1 30-8a14 14 0 0 1 24 8z"/></g>
+      <path d="M0 160Q90 60 190 130T400 90V440H0Z" fill="#8ccf9a"/>
+      <path d="M0 220Q120 130 230 210T400 170V440H0Z" fill="#4fae7b"/>
+    </g>
+    <g id="guest"></g>
+    <rect x="-3000" y="412" width="6400" height="200" fill="#fff3dc"/>
+    <rect x="-3000" y="462" width="6400" height="200" fill="#d93a50"/>
+    <rect x="-3000" y="458" width="6400" height="7" fill="#e3c99b"/>
+    <ellipse cx="206" cy="444" rx="172" ry="11" fill="#e3c99b"/>
+    <ellipse cx="200" cy="434" rx="172" ry="14" fill="#fff"/>
+    <ellipse cx="200" cy="431" rx="140" ry="8" fill="#bfe4ea"/>
+    <g id="ticket"></g>
+    <g id="stack"></g>
+    <g id="fx"></g>
+  </svg>
+  <div id="bar">
+    <button id="undo">Undo</button>
+    <button id="restart">Restart</button>
+    <button id="hint">Hint</button>
+  </div>
+</main>
+
+<style>
+#win-card{position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:var(--cream);border-radius:28px;padding:18px 20px 22px;text-align:center;box-shadow:0 8px 0 #0004;animation:up .35s ease-out}
+@keyframes up{from{transform:translate(-50%,120%)}}
+#win-card h2{font-size:32px;line-height:1.05;font-weight:800}
+#win-card svg{width:190px;height:60px;display:block;margin:8px auto 4px}
+#win-card div{display:flex;gap:12px;margin-top:14px}
+#win-card button{flex:1;background:#f3dcb0}
+#win-card #next{background:var(--red);color:#fff;flex:2;font-size:20px}
+</style>
+<section id="win-card" hidden aria-label="Order complete">
+  <h2 id="wt">Yum!</h2>
+  <svg id="ws" viewBox="0 0 190 60" role="img"></svg>
+  <p id="wp"></p>
+  <div><button id="again">Try again</button><button id="next">Next order</button></div>
+</section>
+
+<style>
+#menu{position:absolute;inset:0;z-index:4;background:var(--cream);overflow-y:auto;padding:16px 16px 40px}
+/* keep controls clear of the notch and home bar */
+:root{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+#hud{margin:var(--t) var(--r) 0 var(--l)}
+#say{margin-top:var(--t)}
+#bar{padding-bottom:calc(18px + var(--b))}
+@media(min-aspect-ratio:5/4){#say{margin-left:var(--l)}}
+@media(max-height:480px){#bar{padding-right:calc(12px + var(--r))}}
+#win-card{margin-bottom:var(--b)}
+#menu{padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(40px + var(--b)) calc(16px + var(--l))}
+#menu header{max-width:1100px;margin:0 auto 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#menu h1{font-size:clamp(28px,6vw,48px);line-height:1.05;font-weight:800}
+#menu header button{background:var(--red);color:#fff}
+#rooms{max-width:1100px;margin:auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.room{border-radius:28px;padding:16px;color:#fff}
+.room>div:first-child{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.room svg.face{width:84px;height:84px;flex:none}
+.room h2{font-size:24px;line-height:1.1;font-weight:800}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lv button{padding:6px 0 4px;min-height:58px;font-size:20px;line-height:1}
+.lv svg{display:block;width:44px;height:14px;margin:5px auto 0}
+</style>
+<section id="menu" hidden aria-label="Levels">
+  <header><h1>Flapjack flip café</h1><button id="close">Play</button></header>
+  <div id="rooms"></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Levels: [pancakes, best possible flips]. Starts are picked by the solver. ---------- */
+const ROOMS=[
+ {name:"Bear's first batch",note:'3 or 4 pancakes. Start here!',bg:'#16899c',burnt:0,who:{fur:'#a8653a',in:'#e9b98a',ear:'round'},
+  lv:[[3,1],[3,1],[3,2],[3,2],[3,3],[4,2],[4,3],[4,3],[4,4]]},
+ {name:"Bunny's breakfast rush",note:'5 or 6 pancakes',bg:'#b8487f',burnt:0,who:{fur:'#f4ece6',in:'#f7a9b8',ear:'long'},
+  lv:[[5,3],[5,3],[5,4],[5,4],[5,5],[6,4],[6,5],[6,6],[6,7]]},
+ {name:"Cat's burnt bottoms",note:'Hide every burnt side underneath',bg:'#c4542b',burnt:1,who:{fur:'#f2963c',in:'#ffd9a8',ear:'point'},
+  lv:[[2,1],[2,2],[2,3],[3,3],[3,4],[3,5],[4,4],[4,5],[4,6]]},
+ {name:"Frog's giant towers",note:'Up to 8 pancakes, for expert flippers',bg:'#3f6b3a',burnt:0,who:{fur:'#6fbf4b',in:'#d8efa0',ear:'frog'},
+  lv:[[7,5],[7,6],[7,7],[8,6],[8,7],[8,8],[5,6,1],[5,7,1],[5,8,1]]}
+];
+const LV=ROOMS.flatMap((r,ri)=>r.lv.map(([n,par,b],i)=>({n,par,burnt:!!(b??r.burnt),room:ri,i})));
+
+/* ---------- Solver: distances from the finished stack to every arrangement (flips undo themselves). ---------- */
+const flipOf=(a,k,burnt)=>{const t=a.slice(0,k).reverse();return (burnt?t.map(v=>-v):t).concat(a.slice(k))};
+const maps={};
+function solve(n,burnt){
+  const id=n+(burnt?'b':'');if(maps[id])return maps[id];
+  const goal=Array.from({length:n},(_,i)=>i+1),d=new Map([[goal.join(),0]]),q=[goal];
+  for(let h=0;h<q.length;h++){const a=q[h],s=d.get(a.join())+1;
+    for(let k=burnt?1:2;k<=n;k++){const b=flipOf(a,k,burnt),key=b.join();if(!d.has(key)){d.set(key,s);q.push(b)}}}
+  return maps[id]=d;
+}
+function startOf(i){const L=LV[i],c=[];for(const[k,v]of solve(L.n,L.burnt))if(v===L.par)c.push(k);
+  return c[(i*7919+13)%c.length].split(',').map(Number)}
+function bestFlip(a,L){const d=solve(L.n,L.burnt),now=d.get(a.join());
+  for(let k=1;k<=L.n;k++)if(d.get(flipOf(a,k,L.burnt).join())===now-1)return k;return 0}
+
+/* ---------- Saved progress ---------- */
+let save={stars:{},last:0,sound:true};
+try{Object.assign(save,JSON.parse(localStorage.getItem('flapjack1')||'{}'))}catch{}
+const keep=()=>{try{localStorage.setItem('flapjack1',JSON.stringify(save))}catch{}};
+
+/* ---------- Sound ---------- */
+let ac;
+function tone(f,t=0,len=.15,type='triangle',to=f,vol=.15){
+  if(!save.sound)return;
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+len);
+    g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+len);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+len)}catch{}
+}
+const sWhoosh=()=>tone(220,0,.35,'sine',700,.12),sSplat=()=>tone(170,0,.14,'triangle',60,.3),
+ sWin=n=>[523,659,784,1047].slice(0,n+1).forEach((f,i)=>tone(f,i*.13,.3)),sNo=()=>tone(200,0,.12,'sine',150);
+
+/* ---------- Drawing ---------- */
+const starPath=(x,y,r)=>'M'+Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.5:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+const stars=(n,w,r)=>[0,1,2].map(i=>`<path d="${starPath(w*(i*2+1)/6,r+2,r)}" fill="${i<n?'#ffb71f':'#dcc7a0'}" stroke="${i<n?'#c97a00':'#c5ae84'}" stroke-width="${r/8}" stroke-linejoin="round"/>`).join('');
+
+function guest(w,mood='wait',look=0){
+  const{fur,in:inn,ear}=w,ink='#3a1d12';
+  const ears={
+   round:`<circle cx="128" cy="68" r="30" fill="${fur}"/><circle cx="272" cy="68" r="30" fill="${fur}"/><circle cx="130" cy="70" r="16" fill="${inn}"/><circle cx="270" cy="70" r="16" fill="${inn}"/>`,
+   long:`<g id="ears"><ellipse cx="160" cy="10" rx="21" ry="68" fill="${fur}" transform="rotate(-8 160 70)"/><ellipse cx="240" cy="10" rx="21" ry="68" fill="${fur}" transform="rotate(12 240 70)"/><ellipse cx="160" cy="14" rx="10" ry="50" fill="${inn}" transform="rotate(-8 160 70)"/><ellipse cx="240" cy="14" rx="10" ry="50" fill="${inn}" transform="rotate(12 240 70)"/></g>`,
+   point:`<path d="M112 110Q104 40 118 26Q150 36 182 66ZM288 110Q296 40 282 26Q250 36 218 66Z" fill="${fur}"/><path d="M124 86Q118 56 126 44Q144 52 160 68ZM276 86Q282 56 274 44Q256 52 240 68Z" fill="${inn}"/>`,
+   frog:`<circle cx="156" cy="70" r="34" fill="${fur}"/><circle cx="244" cy="70" r="34" fill="${fur}"/>`}[ear];
+  const ey=ear==='frog'?68:122,ex=ear==='frog'?[156,244]:[166,234],R=ear==='frog'?22:15;
+  const eyes=mood==='yum'?ex.map(x=>`<path d="M${x-14} ${ey+5}q14-20 28 0" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`).join('')
+   :ex.map(x=>`<circle cx="${x}" cy="${ey}" r="${R}" fill="#fff"/><circle cx="${x}" cy="${ey+3+look}" r="${R*.6}" fill="${ink}"/><circle cx="${x+3}" cy="${ey-1+look}" r="${R*.2}" fill="#fff"/>`).join('');
+  const mouth=mood==='yum'?`<path d="M172 156h56q-2 34-28 34t-28-34z" fill="#7a1f2b"/><path d="M183 180q17-12 34 0q-6 10-17 10t-17-10z" fill="#f58a98"/>`
+   :mood==='ooh'?`<ellipse cx="200" cy="168" rx="10" ry="12" fill="#7a1f2b"/>`
+   :`<path d="M180 160q10 11 20 0q10 11 20 0" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`;
+  return `<path d="M92 430Q88 210 200 205T308 430Z" fill="${fur}"/><path d="M150 208q50 34 100 0l14 32q-64 40-128 0z" fill="#d93a50"/><path d="M200 232l-30 60 30 14 30-14z" fill="#d93a50"/>${ears}
+   <ellipse cx="200" cy="132" rx="96" ry="84" fill="${fur}"/><path d="M200 48a96 84 0 0 1 0 168a130 100 0 0 0 0-168" fill="#000" opacity=".08"/>
+   <ellipse cx="200" cy="162" rx="${ear==='frog'?70:46}" ry="36" fill="${inn}"/>${ear==='frog'?`<circle cx="193" cy="140" r="3" fill="${ink}"/><circle cx="207" cy="140" r="3" fill="${ink}"/>`:`<path d="M187 139h26q0 14-13 15q-13-1-13-15z" fill="${ink}"/>`}
+   <circle cx="132" cy="154" r="13" fill="#ff7d7d" opacity=".5"/><circle cx="268" cy="154" r="13" fill="#ff7d7d" opacity=".5"/>${eyes}${mouth}`;
+}
+
+function cake(v,n,burnt,cx,cy,h,scale=1){
+  const s=Math.abs(v),w=(n===1?200:96+(286-96)*(s-1)/Math.max(n-1,3))*scale,x=cx-w/2,y=cy-h/2,r=h*.48;
+  let g;
+  if(burnt){
+    g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#3b2019"/>
+     <path d="M${x} ${cy+h*.12}V${y+r}a${r} ${r} 0 0 1 ${r}-${r}H${x+w-r}a${r} ${r} 0 0 1 ${r} ${r}V${cy+h*.12}Z" fill="#f6b04a"/>
+     <path d="M${x+r} ${y+h*.14}H${x+w-r}" stroke="#ffd98a" stroke-width="${h*.12}" stroke-linecap="round"/>`;
+    if(scale===1)g+=`<g fill="#3a1d12"><circle cx="${cx-15}" cy="${cy-h*.16}" r="${h*.075}"/><circle cx="${cx+15}" cy="${cy-h*.16}" r="${h*.075}"/></g><path d="M${cx-7} ${cy-h*.1}q7 ${h*.16} 14 0" fill="none" stroke="#3a1d12" stroke-width="2.5" stroke-linecap="round"/>`;
+    if(v<0)g=`<g transform="rotate(180 ${cx} ${cy})">${g}</g>`;
+  }else{
+    g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#c97527"/>
+     <rect x="${x+2*scale}" y="${cy-h*.24}" width="${w-4*scale}" height="${h*.48}" rx="${h*.24}" fill="#ffdc93"/>
+     <path d="M${x+r} ${y+h*.13}H${x+w-r}" stroke="#e79a43" stroke-width="${h*.12}" stroke-linecap="round"/>`;
+    if(scale===1)for(let i=0;i<s+1;i++)g+=`<circle cx="${cx-w*.36+w*.72*(i+.5)/(s+1)}" cy="${cy+(i%2?h*.07:-h*.07)}" r="${h*.085}" fill="#4b4fa8"/>`;
+  }
+  return g;
+}
+
+/* room at the sides, seen on tablets and wide screens */
+$('sides').innerHTML=[-230,630].map(x=>`<path d="M${x} -900V20" stroke="#3a1d12" stroke-width="4"/><path d="M${x-52} 52Q${x-48} 4 ${x} 4T${x+52} 52Z" fill="#d93a50"/><ellipse cx="${x}" cy="52" rx="30" ry="9" fill="#ffe9a8"/>
+ <rect x="${x-150}" y="212" width="300" height="12" rx="4" fill="#7b4427"/>${[['#d93a50',-110,58],['#ffc23d',-40,76],['#6b4fa0',30,52],['#e88030',100,66]].map(([c,o,h])=>`<rect x="${x+o-22}" y="${212-h}" width="44" height="${h}" rx="8" fill="${c}"/><rect x="${x+o+8}" y="${218-h}" width="6" height="${h-14}" rx="3" fill="#fff" opacity=".4"/><rect x="${x+o-24}" y="${204-h}" width="48" height="12" rx="4" fill="#fff3dc"/>`).join('')}`).join('');
+
+/* ---------- Game state ---------- */
+const BASE=426;
+let cur=0,L,a=[],hist=[],hinted=false,sel=-1,tip=0,busy=false,done=false,mood='wait',run=0;
+const th=()=>Math.min(46,236/L.n), top0=()=>BASE-L.n*th();
+
+function draw(){
+  const h=th(),t=top0(),lift=sel>=0?9:0,W=ROOMS[L.room].who;
+  $('guest').innerHTML=guest(W,mood,mood==='wait'?4:mood==='ooh'?0:0);
+  const one=(v,i)=>`<g class="${tip&&i===tip-1?'glow':''}">${cake(v,L.n,L.burnt,200,t+(i+.5)*h,h-2)}</g>`;
+  const k=sel+1,by=t+k*h-lift/2;
+  $('stack').innerHTML=`<g>${a.slice(k).map((v,i)=>one(v,i+k)).join('')}</g>`+
+   (k?`<g><rect x="306" y="${by-4}" width="230" height="9" rx="4" fill="#7b4427"/><rect x="60" y="${by-3}" width="262" height="6" rx="3" fill="#dfe9ec"/></g>`:'')+
+   `<g id="up" transform="translate(0 ${-lift})">${a.slice(0,k).map(one).join('')}</g>`+
+   (tip&&k===0?`<g pointer-events="none" transform="translate(206 ${t+(tip-.45)*h})"><path d="M0 0q-9-3-8 7l6 26q-14-10-19-2q14 34 34 36q26 0 28-30q0-16-10-14q-4-7-12-4q-5-5-12-2z" fill="#fff" stroke="#3a1d12" stroke-width="4" stroke-linejoin="round"/></g>`:'');
+  $('flips').textContent='Flips '+hist.length;$('best').textContent='Best '+L.par;
+  $('undo').disabled=busy||done||!hist.length;$('restart').disabled=busy||done||!hist.length;$('hint').disabled=busy||done;
+}
+function ticket(){
+  const n=L.n,h=Math.min(12,52/n);
+  $('ticket').innerHTML=`<g transform="translate(12 262) rotate(-4)"><rect x="3" y="4" width="84" height="100" rx="6" fill="#0003"/><rect width="84" height="100" rx="6" fill="#fff"/><circle cx="42" cy="6" r="6" fill="#d93a50"/><text x="42" y="28" text-anchor="middle" font-size="15" font-weight="800" fill="#3a1d12">Order</text>
+   ${Array.from({length:n},(_,i)=>cake(i+1,n,L.burnt,42,90-(n-i-.5)*h,h-1,.24)).join('')}<rect x="6" y="90" width="72" height="3" rx="1.5" fill="#16899c"/></g>`;
+}
+function load(i,s){
+  run++;cur=i;L=LV[i];save.last=i;keep();
+  a=s?.a??startOf(i);hist=s?.hist??[];hinted=s?.hinted??false;sel=-1;busy=done=false;mood='wait';
+  $('win-card').hidden=true;$('fx').innerHTML='';
+  const teach=!hist.length&&(i===0||i===18);tip=teach?bestFlip(a,L):0;
+  $('say').textContent=i===18?'Burnt sides go down! Every flip turns pancakes over.':L.burnt?'Biggest at the bottom, burnt sides down.':i===0?'Tap this pancake. It flips with everything on top.':'Make the stack match the order.';
+  ticket();draw();
+}
+function frames(ms,step,end){
+  const id=run,t0=performance.now();
+  const f=now=>{if(id!==run)return;const t=Math.min(1,Math.max(0,(now-t0)/ms));step(t);t<1?requestAnimationFrame(f):end()};
+  requestAnimationFrame(f);
+}
+function flip(k,undo){
+  if(busy||done||k<1)return;
+  if(k===1&&!L.burnt){sNo();sel=-1;$('say').textContent='Flipping just the top one changes nothing. Try lower down.';draw();return}
+  busy=true;tip=0;sel=k-1;mood='ooh';draw();sWhoosh();
+  const h=th(),cy=top0()+k*h/2,big=Math.max(...a.slice(0,k).map(Math.abs)),w=96+190*(big-1)/Math.max(L.n-1,3),
+   rise=Math.max(44,w/2-k*h/2+26),g=$('up');
+  const land=()=>{
+    a=flipOf(a,k,L.burnt);undo?hist.pop():hist.push(k);sel=-1;busy=false;mood='wait';sSplat();
+    const won=a.every((v,i)=>v===i+1);if(won)done=true;
+    draw();
+    if(!undo&&!won&&L.i+cur>0)$('say').textContent=L.burnt?'Biggest at the bottom, burnt sides down.':'Make the stack match the order.';
+    if(!undo&&!won&&cur===0)$('say').textContent='Good flip! Keep going.';
+    if(won)win();
+    else if(!still)frames(260,t=>{const s=Math.sin(t*Math.PI*2)*(1-t)*.09;if(!busy)$('stack').setAttribute('transform',`translate(200 ${BASE}) scale(${1+s} ${1-s}) translate(-200 ${-BASE})`)},()=>$('stack').removeAttribute('transform'));
+  };
+  $('stack').removeAttribute('transform');
+  if(still)return land();
+  frames(480,t=>{const e=t<.5?2*t*t:1-2*(1-t)*(1-t);
+    g.setAttribute('transform',`translate(200 ${cy-rise*Math.sin(Math.PI*t)}) rotate(${180*e}) translate(-200 ${-cy})`)},land);
+}
+function win(){
+  const extra=hist.length-L.par,n=extra<=0&&!hinted?3:extra<=2?2:1;
+  save.stars[cur]=Math.max(save.stars[cur]||0,n);keep();mood='yum';draw();sWin(n);
+  $('say').textContent='Order up!';
+  const t=top0(),dots=Array.from({length:36},(_,i)=>({x:200+(i*67%120-60),vx:(i*37%41-20)*13,vy:-260-(i*53%230),c:['#d93a50','#ffc23d','#fff','#6b4fa0','#16899c'][i%5]}));
+  const paint=p=>{const y=t-14-(1-Math.min(1,p*2.5))*160;
+    $('fx').innerHTML=`<path d="M158 ${t+1}q42-9 84 0q4 ${26*p} -5 ${28*p}q-8 0-8 ${-14*p}q-6-6-12 0q0 ${40*p}-9 ${40*p}t-9 ${-32*p}q-8-8-14 0q-2 ${18*p}-10 ${18*p}t-9 ${-20*p}q-10-4-8 ${-20*p}z" fill="#8a3b12"/><rect x="183" y="${y}" width="34" height="15" rx="4" fill="#ffe24d"/><rect x="183" y="${y+10}" width="34" height="5" rx="2" fill="#e8b91c"/>`+
+    (p<1?dots.map((d,i)=>`<rect x="${d.x+d.vx*p*1.2}" y="${t+d.vy*p*1.3+620*p*p}" width="9" height="6" rx="2" fill="${d.c}" transform="rotate(${p*500+i*40} ${d.x+d.vx*p*1.2} ${t+d.vy*p*1.3+620*p*p})"/>`).join(''):'')};
+  const card=()=>{paint(1);
+    $('wt').textContent=['Yum!','Tasty!','Perfect flip!'][n-1];$('ws').innerHTML=stars(n,190,26);$('ws').setAttribute('aria-label',n+' of 3 stars');
+    const f=hist.length+(hist.length===1?' flip':' flips');
+    $('wp').textContent=n===3?`You did it in ${f}. Nobody can do better!`:extra<=0?`${f}, with a hint. Try it without one for 3 stars.`:`${f}. The best chefs need ${L.par}.`;
+    $('next').textContent=cur+1<LV.length?'Next order':'All levels';$('win-card').hidden=false;$('next').focus({preventScroll:true})};
+  still?card():frames(1300,paint,card);
+}
+
+/* ---------- Touch, mouse and keyboard ---------- */
+const st=$('stage');let down=false;
+function pick(e){
+  const m=st.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),i=Math.floor((p.y-top0())/th());
+  if(Math.abs(p.x-200)>185||i<-1||p.y>BASE+30)return -1;return Math.max(0,Math.min(L.n-1,i));
+}
+const choose=i=>{if(!busy&&!done&&i!==sel){sel=i;draw()}};
+st.addEventListener('pointerdown',e=>{if(e.isPrimary===false||busy||done)return;down=true;try{st.setPointerCapture(e.pointerId)}catch{}choose(pick(e))});
+st.addEventListener('pointermove',e=>{if(e.isPrimary!==false&&(down||e.pointerType==='mouse'))choose(pick(e))});
+st.addEventListener('pointerup',e=>{if(!down)return;down=false;const i=pick(e);if(i>=0)flip(i+1);else choose(-1)});
+st.addEventListener('pointercancel',()=>{down=false;choose(-1)});
+st.addEventListener('pointerleave',()=>{if(!down)choose(-1)});
+st.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown')choose(Math.min(L.n-1,sel+1));else if(e.key==='ArrowUp')choose(Math.max(0,sel-1));
+  else if((e.key==='Enter'||e.key===' ')&&sel>=0)flip(sel+1);else return;e.preventDefault()});
+$('undo').onclick=()=>flip(hist.at(-1),true);
+$('restart').onclick=()=>load(cur);
+$('again').onclick=()=>load(cur);
+$('hint').onclick=()=>{if(busy||done)return;hinted=true;sel=-1;tip=bestFlip(a,L);$('say').textContent='Try flipping here.';draw()};
+$('next').onclick=()=>cur+1<LV.length?load(cur+1):menu();
+const sndText=()=>{$('snd').textContent=save.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',save.sound)};
+$('snd').onclick=()=>{save.sound=!save.sound;keep();sndText();tone(600)};
+
+/* ---------- Level picker ---------- */
+function menu(){
+  $('rooms').innerHTML=ROOMS.map((r,ri)=>`<div class="room" style="background:${r.bg}"><div><svg class="face" viewBox="84 -62 232 290" aria-hidden="true">${guest(r.who,'yum')}</svg><div><h2>${r.name}</h2><p>${r.note}</p></div></div><div class="lv">${r.lv.map((_,i)=>{
+    const id=ri*9+i,open=i===0||save.stars[id-1]||save.stars[id];return `<button data-l="${id}" ${open?'':'disabled'} aria-label="Level ${i+1}, ${open?(save.stars[id]||0)+' stars':'locked'}">${i+1}<svg viewBox="0 0 44 14">${stars(save.stars[id]||0,44,6)}</svg></button>`}).join('')}</div></div>`).join('');
+  $('menu').hidden=false;$('close').focus();
+}
+$('rooms').onclick=e=>{const b=e.target.closest('button');if(b){$('menu').hidden=true;load(+b.dataset.l)}};
+$('menuBtn').onclick=menu;
+$('close').onclick=()=>{$('menu').hidden=true;if(done)load(cur)};
+
+/* ---------- Start, keeping a game in progress across updates ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur,a,hist,hinted,done}));
+const start=d=>{sndText();d&&LV[d.cur]&&!d.done&&Array.isArray(d.a)?load(d.cur,d):load(LV[save.last]?save.last:0)};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
